@@ -1,0 +1,247 @@
+<p align="center">
+  <img src="assets/hero.jpg" alt="sharakussonne" width="100%">
+</p>
+
+<h1 align="center">sharakussonne</h1>
+
+<p align="center">
+  <b>A superhuman neural-network AI for the board game Carcassonne.</b><br>
+  Analyze your games, generate game records, or use it as an opponent for your own AI.
+</p>
+
+<p align="center">
+  <a href="https://github.com/kuboyoo/sharakussonne/actions/workflows/ci.yml"><img src="https://github.com/kuboyoo/sharakussonne/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0">
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20iOS%20%7C%20Android-lightgrey" alt="Linux | macOS | Windows | iOS | Android">
+</p>
+
+<p align="center">
+  <b>English</b> | <a href="README.ja.md">日本語</a>
+</p>
+
+---
+
+## What is this?
+
+sharakussonne (シャラクソンヌ) plays the **base game of Carcassonne (72 tiles, two players, farmers included)**.
+It combines a neural network, which reads a position and proposes moves, with a tree search that looks ahead
+through the tiles that may be drawn next.
+
+This repository is the part you need to **run** it:
+
+| | |
+|---|---|
+| 🧠 **Models** | The trained networks as ONNX files: sharakussonne (29 MB) and sharakussonne Lite (10 MB, for phones). Run on a CPU; a GPU is optional. |
+| 🔍 **Analysis** | For any position: the winning chance and the best moves, with how much the search looked at each. |
+| 📜 **Game records** | A generator of self-play games, saved in a plain-text format you can replay and study. |
+| 🐍 **Python API** | A few lines to put the AI into your own tools or to test your own AI against it. |
+
+How the network was trained is not part of this repository; it will be described in a paper.
+
+## Quick start
+
+You need Python 3.10 or newer, Git, and a C++17 compiler (the game engine is built from source during the
+install: GCC or Clang on Linux, Xcode Command Line Tools on macOS, Visual Studio Build Tools with the
+"C++ Clang tools for Windows" component on Windows).
+
+```bash
+git clone https://github.com/kuboyoo/sharakussonne.git
+cd sharakussonne
+pip install -e .
+```
+
+On Windows, tell the build to use Clang first (the engine does not build with MSVC's own compiler yet):
+
+```powershell
+$env:CMAKE_ARGS = "-T ClangCL"
+pip install -e .
+```
+
+### Analyze a position
+
+```bash
+python -m sharakussonne.analyze --cpn "D0,0@0 / 0,0 / 0 / V / -"
+```
+
+```text
+P0 to place V   score 0-0   winrate 51.6%
+  move              visits  winrate   prior
+  V:1,0@1+RN           156    52.0%   12.5%
+  V:-1,0@2+RN          156    52.0%   12.4%
+  V:-1,0@3+RE           98    51.5%   12.5%
+  V:1,0@0+RS            98    51.5%   12.5%
+  V:0,-1@0              57    51.2%   10.6%
+```
+
+`visits` is how many simulations the search spent on a move, `winrate` the mover's chance of winning after it,
+`prior` the network's probability of the move before any search.
+
+Or a move of a recorded game (the move that was played is marked with `*`):
+
+```bash
+python -m sharakussonne.analyze --kifu games/00000001.kifu --move 30 --simulations 3200
+```
+
+### Generate game records
+
+```bash
+python -m sharakussonne.selfplay --games 10 --simulations 800 --out games
+```
+
+One `.kifu` file a game; the same seed gives the same game. Run the same command again to continue a run
+that was stopped.
+
+### Use it from Python
+
+```python
+import ccarcassonne
+from sharakussonne import Player
+
+ai = Player(simulations=800)
+
+game = ccarcassonne.Game()
+game.draw(ccarcassonne.TYPE_LETTERS.index("V"))   # the first player draws a bent road
+
+analysis = ai.analyze(game)
+print(f"{analysis.winrate:.1%}", analysis.best.text)  # 51.6% 1,0@1+RN
+
+game.apply(ai.select(game))                       # play the move
+```
+
+## How strong is it?
+
+| Opponent | Games | Result | Estimated Elo |
+|---|---:|---|---:|
+| [AlphaMeeple Zero (AMZ) 3](https://alphameeplezero.com/p/sharakussonne), level Emperor | 100 | **55 wins, 45 losses (55%)** | **935+** |
+
+AlphaMeeple Zero is a Carcassonne AI with a public ladder; Emperor is its strongest level. The games were
+played in December 2026 with 15 minutes a side. The Elo is the estimate of AMZ's ladder; the games and the
+current rating are on [sharakussonne's page there](https://alphameeplezero.com/p/sharakussonne).
+
+## Speed
+
+The number of simulations of a search sets both the strength and the time of a move.
+
+| Simulations | CPU (12 cores) | GPU (RTX 5070 Ti) | Use |
+|---:|---:|---:|---|
+| 200 | 0.3 – 1.2 s | 0.04 – 0.07 s | quick games, many records |
+| 800 | 1 – 4 s | 0.15 – 0.3 s | the default |
+| 3,200 | 5 – 15 s | 0.6 – 1.3 s | careful analysis |
+
+Time of one move; moves late in a game take longer than early ones because the board is larger. A whole
+game at 800 simulations takes about three minutes on the CPU.
+
+With four or fewer tiles left in the stack the engine's exact solver takes over, so the last moves are
+played perfectly whenever it finishes in time.
+
+### GPU (optional)
+
+With an NVIDIA GPU, replace onnxruntime by its GPU build; sharakussonne then uses the GPU by itself.
+
+```bash
+pip uninstall -y onnxruntime
+pip install "onnxruntime-gpu[cuda,cudnn]"
+```
+
+## sharakussonne Lite
+
+A small network (10 MB, a third of the full one), made mainly for **phones and browsers**, where the full
+model is too heavy. It is about twice as fast on a CPU (800 simulations in 0.7 to 2 seconds) and somewhat weaker: at the same number of
+simulations it loses to sharakussonne by about 2 to 3 points a game.
+
+```bash
+python -m sharakussonne.analyze --lite --cpn "D0,0@0 / 0,0 / 0 / V / -"
+python -m sharakussonne.selfplay --lite --games 10 --out games-lite
+```
+
+```python
+from sharakussonne import LITE, Player
+
+ai = Player(simulations=800, model=LITE)
+```
+
+### On a phone or in a web page
+
+[`web/`](web) is a working example with no server side: the engine's WebAssembly build for the rules and the
+search, ONNX Runtime Web for the network, all on the CPU of the device.
+
+```bash
+npm install
+npm run serve      # then open http://localhost:8791/web/index.html
+```
+
+| File | |
+|---|---|
+| [`web/sharakussonne.mjs`](web/sharakussonne.mjs) | `loadPlayer(ort, modelUrl)` gives `analyze(game, simulations)`: about 40 lines to copy into your page |
+| [`web/index.html`](web/index.html) | the example page: searches the first move of a game and plays a few moves |
+| [`web/ccarcassonne/`](web/ccarcassonne) | the engine built to WebAssembly (155 KB), from the same version as the Python package uses ([WASM.md](https://github.com/kuboyoo/ccarcassonne/blob/main/docs/WASM.md)) |
+
+`npm test` runs the page in the browsers of phones, an iPhone's Safari (WebKit) and an Android phone's
+Chrome, as device emulations; the CI does the same on every change. The network takes the engine's observation
+(`tokens`, `coords`, `n_tokens`, `globals`;
+[OBSERVATION.md](https://github.com/kuboyoo/ccarcassonne/blob/main/docs/OBSERVATION.md)) and gives `policy` and
+`value`; the search settings that go with each model are in the `.json` file next to it.
+
+## Credit and icons
+
+If you build sharakussonne into your own service or application:
+
+- **Name.** Always credit it as **「シャラクソンヌ」** or **"sharakussonne"** (the Lite model as
+  「シャラクソンヌLite」 or "sharakussonne Lite").
+- **Icon.** When you show a player icon for it, use the icons of this repository, not an image of your own.
+  The red one is sharakussonne, the blue one sharakussonne Lite; each comes in a large and a small size.
+
+| | Large (about 875 px, WebP) | Small (192 px, PNG) |
+|---|:---:|:---:|
+| **sharakussonne (red)** | <img src="assets/icons/sharakussonne.webp" width="160" alt="sharakussonne (red)"><br>[`sharakussonne.webp`](assets/icons/sharakussonne.webp) | <img src="assets/icons/sharakussonne-small.png" width="64" alt="sharakussonne (red)"><br>[`sharakussonne-small.png`](assets/icons/sharakussonne-small.png) |
+| **sharakussonne Lite (blue)** | <img src="assets/icons/sharakussonne-lite.webp" width="160" alt="sharakussonne Lite (blue)"><br>[`sharakussonne-lite.webp`](assets/icons/sharakussonne-lite.webp) | <img src="assets/icons/sharakussonne-lite-small.png" width="64" alt="sharakussonne Lite (blue)"><br>[`sharakussonne-lite-small.png`](assets/icons/sharakussonne-lite-small.png) |
+
+The files are in [`assets/icons/`](assets/icons).
+
+## Things to know
+
+- **Game engine.** The rules, the tree search and the exact solver are those of
+  [ccarcassonne](https://github.com/kuboyoo/ccarcassonne), a C++ engine with Python bindings. The install pins
+  the exact engine version the model was made for, and the model refuses to load with an engine that encodes
+  positions differently.
+- **Rules.** Base game only: 72 tiles, two players, seven meeples each, farmers scored at the end. No
+  expansions. **A tie is a win for the second player**, the rule of recent international tournaments, so there
+  are no draws and every winrate is a plain probability of winning. Details:
+  [RULES.md](https://github.com/kuboyoo/ccarcassonne/blob/main/docs/RULES.md) of the engine.
+- **Notation.** Moves, positions and game records follow **UCP (Universal Carcassonne Protocol)**, the
+  engine's counterpart of chess's UCI and shogi's USI, specified in
+  [PROTOCOL.md](https://github.com/kuboyoo/ccarcassonne/blob/main/docs/PROTOCOL.md) (a draft, version 0.1):
+
+  | | Example | Meaning |
+  |---|---|---|
+  | Move | `V:1,0@1+RN` | tile `V` on cell (1, 0), turned once clockwise, a meeple on the road at the north edge |
+  | Discard | `xC V:1,0@0` | `C` could not be placed and was discarded, then `V` was drawn and placed |
+  | Position (CPN) | `D0,0@0 / 0,0 / 0 / V / -` | tiles on the board / scores / player to move / tile in hand / discards |
+  | Game record | `.kifu` | Carcassonne KIFU v1.0: headers, the moves one a line, the result |
+
+  Tiles are the letters `A` to `X` of the rulebook's tile list; the start tile is `D` at `0,0`, x grows to the
+  east and y to the north. `ccarcassonne.parse_kifu_text` reads a record and checks every move and the result.
+- **Reproducibility.** A search is deterministic given the position, the number of simulations and the seed.
+  Different hardware may round differently and choose another move between near-equal ones.
+
+## Citation
+
+If you use sharakussonne in your research, please cite this repository:
+
+```bibtex
+@software{sharakussonne,
+  author = {kuboyoo},
+  title  = {sharakussonne: a neural-network AI for Carcassonne},
+  year   = {2026},
+  url    = {https://github.com/kuboyoo/sharakussonne}
+}
+```
+
+## License
+
+**GPL-3.0** for everything in this repository, the code and the model weights alike, as Stockfish and
+dlshogi do. See [LICENSE](LICENSE).
+
+sharakussonne is an unofficial research project. "Carcassonne", its rules and its tile designs belong to
+their respective owners; this project is not affiliated with or endorsed by them.

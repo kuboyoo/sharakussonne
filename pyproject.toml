@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sharakussonne"
+version = "1.0.0"
+description = "sharakussonne: a neural-network AI for the board game Carcassonne (base game, two players)"
+readme = "README.md"
+license = { text = "GPL-3.0-only" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "onnxruntime>=1.17",
+    "ccarcassonne @ git+https://github.com/kuboyoo/ccarcassonne@ef878e5c9e522a57be396140c0654fe4e960f1f1",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["sharakussonne"]
+
+[tool.setuptools.package-data]
+sharakussonne = ["model/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

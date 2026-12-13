@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sharakussonne Lite in the browser</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; }
+  img { width: 96px; height: 96px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: .25rem .5rem; text-align: right; border-bottom: 1px solid #ddd; }
+  th:first-child, td:first-child { text-align: left; font-family: ui-monospace, monospace; }
+</style>
+<img src="../assets/icons/sharakussonne-lite-small.png" alt="sharakussonne Lite">
+<h1>sharakussonne Lite</h1>
+<p id="status">Loading the model…</p>
+<table id="moves" hidden><thead><tr><th>move (x, y, rotation, meeple slot)</th><th>visits</th><th>winrate</th><th>prior</th></tr></thead><tbody></tbody></table>
+<script type="module">
+  // The first move of a game, the first player holding a bent road (tile V), searched 64 times on the CPU.
+  import * as ort from "../node_modules/onnxruntime-web/dist/ort.wasm.min.mjs";
+  import { loadPlayer } from "./sharakussonne.mjs";
+
+  const TILE_V = 0, SIMULATIONS = 64;  // tiles are numbered in the order of the engine's TYPE_LETTERS
+  ort.env.wasm.wasmPaths = new URL("../node_modules/onnxruntime-web/dist/", location.href).href;
+  ort.env.wasm.numThreads = 1;
+
+  window.demo = (async () => {
+    const player = await loadPlayer(ort, "../sharakussonne/model/sharakussonne-lite.onnx");
+    const game = new player.cc.Game();
+    game.draw(TILE_V);
+    const legal = Array.from(game.legalMoves());
+    const start = performance.now();
+    const analysis = await player.analyze(game, SIMULATIONS);
+    const ms = performance.now() - start;
+    // then a few moves of a game, to see that searching and playing go on working
+    let played = 0;
+    game.apply(analysis.candidates[0].move);
+    while (played < 6 && game.drawRandom(() => 0.5) >= 0) {
+      game.apply((await player.analyze(game, 16)).candidates[0].move);
+      played++;
+    }
+    document.getElementById("status").textContent =
+      `${player.name}: winrate ${(100 * analysis.winrate).toFixed(1)}% after ${SIMULATIONS} simulations in ${ms.toFixed(0)} ms`;
+    const body = document.querySelector("#moves tbody");
+    for (const c of analysis.candidates.slice(0, 5)) {
+      const row = body.insertRow();
+      for (const text of [player.cc.unpackMove(c.move).join(", "), c.visits, (100 * c.winrate).toFixed(1) + "%", (100 * c.prior).toFixed(1) + "%"])
+        row.insertCell().textContent = text;
+    }
+    document.getElementById("moves").hidden = false;
+    return { name: player.name, legal, analysis, ms, played, scores: game.info().scores };
+  })();
+  window.demo.catch((error) => { document.getElementById("status").textContent = `Failed: ${error.message}`; });
+</script>
+</html>

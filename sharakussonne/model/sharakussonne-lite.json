@@ -1,0 +1,13 @@
+{
+ "name": "sharakussonne Lite",
+ "version": "1.0",
+ "file": "sharakussonne-lite.onnx",
+ "bytes": 9774110,
+ "sha256": "cdb3d48523f939bdf4351b11f6bbff08d7a20b0519bc7522a22bd2b743c4a38b",
+ "engine": "https://github.com/kuboyoo/ccarcassonne@ef878e5c9e522a57be396140c0654fe4e960f1f1",
+ "rules_version": 2,
+ "observation_version": 1,
+ "observation_fingerprint": "17b91db71a60a30e",
+ "search": {"token_multiple": 8, "root_expand_all": false},
+ "license": "GPL-3.0"
+}

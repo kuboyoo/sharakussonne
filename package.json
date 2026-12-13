@@ -1,0 +1,13 @@
+{
+  "name": "sharakussonne-web",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "serve": "python3 -m http.server 8791",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "onnxruntime-web": "^1.20.0"
+  }
+}
