@@ -131,9 +131,9 @@ prefers, and for comparing your own AI's moves.
 | Part | Games | |
 |---|---:|---|
 | `cli/` | 7,053 | played by the command above (`--simulations 800 --seed N`): the header `Seed` gives the game back. With 4 or fewer tiles left the exact solver chose the move. |
-| `batched/` | 3,013 | the same network and search settings on a batched runner (TensorRT, half precision). No exact solver, and no seed to replay from. |
+| `batched/` | 3,013 | the same network and search settings on a batched runner (TensorRT, half precision); the moves from 4 tiles left on were played again by the exact solver, as the command does. No seed to replay from. |
 
-The first player won 56.6% of the games (5,693); the mean final scores are 93.4 – 91.0. One file a game, in
+The first player won 56.5% of the games (5,688); the mean final scores are 93.2 – 90.9. One file a game, in
 KIFU v1.0; [`examples/00000001.kifu`](examples/00000001.kifu) is the first of them. The records hold the tiles
 and the moves only.
 
