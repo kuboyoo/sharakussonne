@@ -29,7 +29,7 @@ It combines a neural network, which reads a position and proposes moves, with a 
 The AI does not know which tile will be drawn next: it weighs every tile that may come by its probability,
 from the numbers of tiles left in the stack.
 
-This repository is the part you need to **run** it:
+This repository is the inference engine you need to run the AI on a PC and in a browser:
 
 | | |
 |---|---|
