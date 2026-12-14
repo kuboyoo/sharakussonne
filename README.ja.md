@@ -24,7 +24,7 @@
 
 ## これは何か
 
-シャラクソンヌは、**カルカソンヌの基本セット（72 枚・2 人対戦・草原あり）** を指す AI です。
+シャラクソンヌは、**カルカソンヌの基本セット（72 枚・2 人対戦・草原あり）** を打つ AI です。
 局面を読んで手を提案するニューラルネットワークと、次に引くタイルまで先を読む木探索を組み合わせています。
 
 このリポジトリは、AI を**動かす**ために必要な部分です。
@@ -84,10 +84,10 @@ P0 to place V   score 0-0   winrate 51.6%
   V:0,-1@0              57    51.2%   10.6%
 ```
 
-`visits` は探索がその手に使った回数、`winrate` はその手を指した後に手番側が勝つ見込み、`prior` は探索の前に
+`visits` は探索がその手に使った回数、`winrate` はその手を打った後に手番側が勝つ見込み、`prior` は探索の前に
 ネットワークが付けた確率です。
 
-棋譜の中の 1 手を検討することもできます（実際に指された手に `*` が付きます）。
+棋譜の中の 1 手を検討することもできます（実際に打たれた手に `*` が付きます）。
 
 ```bash
 python -m sharakussonne.analyze --kifu games/00000001.kifu --move 30 --simulations 3200
@@ -116,7 +116,7 @@ game.draw(ccarcassonne.TYPE_LETTERS.index("V"))   # 先手が曲がった道を�
 analysis = ai.analyze(game)
 print(f"{analysis.winrate:.1%}", analysis.best.text)  # 51.6% 1,0@1+RN
 
-game.apply(ai.select(game))                       # その手を指す
+game.apply(ai.select(game))                       # その手を打つ
 ```
 
 ## どのくらい強いか
@@ -142,7 +142,7 @@ AlphaMeeple Zero は公開のランキングを持つカルカソンヌ AI で�
 1 手の時間です。終盤ほど盤が大きく、時間がかかります。800 回の対局 1 局は CPU で約 3 分です。
 
 山札の残りが 4 枚以下になると、エンジンの読み切りに切り替わります。時間内に解ければ、最後の数手は
-最善手を指します。
+最善手を打ちます。
 
 ### GPU（任意）
 
@@ -182,7 +182,7 @@ npm run serve      # その後 http://localhost:8791/web/index.html を開く
 | ファイル | |
 |---|---|
 | [`web/sharakussonne.mjs`](web/sharakussonne.mjs) | `loadPlayer(ort, modelUrl)` が `analyze(game, simulations)` を返す。自分のページに写せる約 40 行 |
-| [`web/index.html`](web/index.html) | サンプルのページ。初手を探索し、数手指す |
+| [`web/index.html`](web/index.html) | サンプルのページ。初手を探索し、数手打つ |
 | [`web/ccarcassonne/`](web/ccarcassonne) | WebAssembly にビルドしたエンジン（155 KB）。Python 版と同じ版（[WASM.md](https://github.com/kuboyoo/ccarcassonne/blob/main/docs/WASM.md)） |
 
 `npm test` は、このページをスマホのブラウザ（iPhone の Safari、Android の Chrome を模した環境）と PC のブラウザ
