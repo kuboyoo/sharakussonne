@@ -122,7 +122,7 @@ game.apply(ai.select(game))                       # その手を打つ
 
 ## 棋譜データ
 
-**[games-800.zip](https://github.com/kuboyoo/sharakussonne/releases/download/v1.0.0/games-800.zip)**（9 MB）:
+**[kifu-dataset-10k.zip](https://github.com/kuboyoo/sharakussonne/releases/download/v1.0.0/kifu-dataset-10k.zip)**（9 MB）:
 シャラクソンヌ 1.0 同士の対局 10,066 局です。全部の手を 800 回の探索で打ち、雑音も序盤の乱択も入れていないので、
 対局の違いは引いたタイルだけから生まれます。定石や AI の好む形の研究、自作 AI の手との比較に使えます。
 

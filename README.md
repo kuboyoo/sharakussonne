@@ -123,7 +123,7 @@ game.apply(ai.select(game))                       # play the move
 
 ## Game records
 
-**[games-800.zip](https://github.com/kuboyoo/sharakussonne/releases/download/v1.0.0/games-800.zip)** (9 MB):
+**[kifu-dataset-10k.zip](https://github.com/kuboyoo/sharakussonne/releases/download/v1.0.0/kifu-dataset-10k.zip)** (9 MB):
 10,066 games of sharakussonne 1.0 against itself, every move a search of 800 simulations, with no noise and
 no sampled opening, so the games differ only by the tiles drawn. For studying openings and the shapes the AI
 prefers, and for comparing your own AI's moves.
