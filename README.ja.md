@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero.jpg" alt="シャラクソンヌ" width="100%">
+  <img src="assets/hero.webp" alt="シャラクソンヌ" width="100%">
 </p>
 
 <h1 align="center">シャラクソンヌ <sub>sharakussonne</sub></h1>
