@@ -52,7 +52,7 @@ This repository itself has no graphical interface. Moves, positions and game rec
 
 ## Quick start
 
-You need Python 3.10 or newer, Git, and a C++17 compiler (the game engine is built from source during the
+You need Python 3.10 or newer, Git, and a compiler that supports C++17 or later (the game engine is built from source during the
 install: GCC or Clang on Linux, Xcode Command Line Tools on macOS, Visual Studio Build Tools with the
 "C++ Clang tools for Windows" component on Windows).
 

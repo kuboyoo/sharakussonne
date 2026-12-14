@@ -51,7 +51,7 @@ UCP に従えば誰でも GUI を作れます。
 
 ## はじめかた
 
-Python 3.10 以上、Git、C++17 のコンパイラが必要です（インストール時にゲームエンジンをソースからビルドします。
+Python 3.10 以上、Git、C++17 以降に対応したコンパイラが必要です（インストール時にゲームエンジンをソースからビルドします。
 Linux は GCC か Clang、macOS は Xcode Command Line Tools、Windows は Visual Studio Build Tools に
 「Windows 用 C++ Clang ツール」のコンポーネントを追加したもの）。
 
