@@ -19,7 +19,7 @@ class Network:
         """``providers``: onnxruntime's execution providers in order of preference. The default is the GPU
         (CUDA) when onnxruntime has it and the CPU otherwise."""
         path = Path(path)
-        self.metadata = json.loads(path.with_suffix(".json").read_text())
+        self.metadata = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
         if self.metadata["observation_fingerprint"] != ccarcassonne.OBSERVATION_FINGERPRINT:
             raise RuntimeError("the installed ccarcassonne encodes positions differently from the one this model reads")
         self.options = onnxruntime.RunOptions()

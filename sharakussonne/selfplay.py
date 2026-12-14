@@ -49,7 +49,7 @@ def main(argv=None) -> None:
             continue
         kifu = play_game(player, seed)
         unfinished = path.with_suffix(".tmp")
-        unfinished.write_text(ccarcassonne.build_kifu_text(kifu))
+        unfinished.write_text(ccarcassonne.build_kifu_text(kifu), encoding="utf-8")
         unfinished.replace(path)
         print(f"seed {seed}: {kifu.final_scores[0]}-{kifu.final_scores[1]} {kifu.result}", flush=True)
 

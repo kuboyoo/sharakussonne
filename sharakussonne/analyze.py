@@ -58,7 +58,7 @@ def main(argv=None) -> None:
         return
     if args.move is None:
         parser.error("--kifu needs --move")
-    kifu = ccarcassonne.parse_kifu_text(Path(args.kifu).read_text())
+    kifu = ccarcassonne.parse_kifu_text(Path(args.kifu).read_text(encoding="utf-8"))
     print(report(position(kifu, args.move), player, args.top, kifu.moves[args.move - 1].move))
 
 

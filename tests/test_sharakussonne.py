@@ -21,7 +21,7 @@ def player() -> Player:
 
 @pytest.mark.parametrize("model", [MODEL, LITE])
 def test_model_file_is_the_released_one(model):
-    metadata = json.loads(model.with_suffix(".json").read_text())
+    metadata = json.loads(model.with_suffix(".json").read_text(encoding="utf-8"))
     assert model.stat().st_size == metadata["bytes"]
     assert hashlib.sha256(model.read_bytes()).hexdigest() == metadata["sha256"]
     assert metadata["rules_version"] == ccarcassonne.RULES_VERSION
@@ -71,7 +71,7 @@ def test_selfplay_writes_a_record_that_replays_and_analyze_reads_it(player, tmp_
     monkeypatch.setattr(analyze, "Player", lambda simulations, model: player)
     selfplay.main(["--games", "1", "--seed", "3", "--out", str(tmp_path)])
     path = tmp_path / "00000003.kifu"
-    kifu = ccarcassonne.parse_kifu_text(path.read_text())  # replays the game and checks the result
+    kifu = ccarcassonne.parse_kifu_text(path.read_text(encoding="utf-8"))  # replays the game and checks the result
     assert kifu.headers["Seed"] == "3" and kifu.headers["Player0"] == "sharakussonne 1.0 (32 sims)"
     assert f"{kifu.final_scores[0]}-{kifu.final_scores[1]} {kifu.result}" in capsys.readouterr().out
     selfplay.main(["--games", "1", "--seed", "3", "--out", str(tmp_path)])  # already played: not again

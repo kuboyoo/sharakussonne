@@ -257,11 +257,11 @@ def main(argv=None) -> None:
     parser.add_argument("--language", choices=tuple(TEXT), default="en")
     parser.add_argument("--out", required=True, help="the SVG file to write")
     args = parser.parse_args(argv)
-    kifu = ccarcassonne.parse_kifu_text(Path(args.kifu).read_text())
+    kifu = ccarcassonne.parse_kifu_text(Path(args.kifu).read_text(encoding="utf-8"))
     game = predictions.position(kifu, args.move)
     prediction = None if args.view == "board" else predictions.predict(Network(MODEL), game, predictions.scored(kifu, args.move))
     names = (kifu.headers.get("Player0", "Player 0"), kifu.headers.get("Player1", "Player 1"))
-    Path(args.out).write_text(figure_svg(game, prediction, args.view, names, args.move, args.language))
+    Path(args.out).write_text(figure_svg(game, prediction, args.view, names, args.move, args.language), encoding="utf-8")
 
 
 if __name__ == "__main__":

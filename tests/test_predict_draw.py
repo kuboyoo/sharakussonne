@@ -76,7 +76,7 @@ def test_figure_is_one_picture_of_one_view(player, kifu, view, tmp_path, monkeyp
         draw.board_svg(game, None, "ownership")
 
     path = tmp_path / "game.kifu"
-    path.write_text(ccarcassonne.build_kifu_text(kifu))
+    path.write_text(ccarcassonne.build_kifu_text(kifu), encoding="utf-8")
     monkeypatch.setattr(draw, "Network", lambda model: player.network)
     draw.main(["--kifu", str(path), "--move", "40", "--view", view, "--out", str(tmp_path / "out.svg")])
     ElementTree.parse(tmp_path / "out.svg")
