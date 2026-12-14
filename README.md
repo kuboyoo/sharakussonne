@@ -241,8 +241,7 @@ If you use sharakussonne in your research, please cite this repository:
 
 ## License
 
-**GPL-3.0** for everything in this repository, the code and the model weights alike, as Stockfish and
-dlshogi do. See [LICENSE](LICENSE).
+**GPL-3.0** for everything in this repository, the code and the model weights alike. See [LICENSE](LICENSE).
 
 sharakussonne is an unofficial research project. "Carcassonne", its rules and its tile designs belong to
 their respective owners; this project is not affiliated with or endorsed by them.
