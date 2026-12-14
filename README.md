@@ -25,8 +25,9 @@
 ## What is this?
 
 sharakussonne (シャラクソンヌ) plays the **base game of Carcassonne (72 tiles, two players, farmers included)**.
-It combines a neural network, which reads a position and proposes moves, with a tree search that looks ahead
-through the tiles that may be drawn next.
+It combines a neural network, which reads a position and proposes moves, with a tree search that looks ahead.
+The AI does not know which tile will be drawn next: it weighs every tile that may come by its probability,
+from the numbers of tiles left in the stack.
 
 This repository is the part you need to **run** it:
 
