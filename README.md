@@ -156,10 +156,11 @@ python -m sharakussonne.draw --kifu examples/00000001.kifu --move 38 --view owne
 python -m sharakussonne.draw --kifu examples/00000001.kifu --move 38 --view completion --out completion.svg
 ```
 
-| `--view ownership` | `--view completion` |
-|:---:|:---:|
-| <img src="assets/analysis/ownership.svg" alt="who will take the points of each feature"> | <img src="assets/analysis/completion.svg" alt="the chance that each feature is completed"> |
-| Red is the first player, blue the second, purple both. Solid: completed, a fact of the record. Pale (cities, roads, monasteries) or dotted (fields): predicted, stronger when surer. | Grey 0%, yellow 50%, green 100%. An empty cell is the darker the less likely it is to be filled. |
+<table>
+<tr><th width="50%"><code>--view ownership</code></th><th width="50%"><code>--view completion</code></th></tr>
+<tr><td width="50%"><img src="assets/analysis/ownership.svg" width="100%" alt="who will take the points of each feature"></td><td width="50%"><img src="assets/analysis/completion.svg" width="100%" alt="the chance that each feature is completed"></td></tr>
+<tr><td width="50%">Red is the first player, blue the second, purple both. Solid: completed, a fact of the record. Pale (cities, roads, monasteries) or dotted (fields): predicted, stronger when surer.</td><td width="50%">Grey 0%, yellow 50%, green 100%. An empty cell is the darker the less likely it is to be filled.</td></tr>
+</table>
 
 Above the board: the first player on the left and the second on the right, each with the score, the meeples
 left (grey ones are on the board) and the tile drawn; the player to move is in the white frame, the other

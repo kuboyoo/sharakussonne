@@ -155,10 +155,11 @@ python -m sharakussonne.draw --kifu examples/00000001.kifu --move 38 --view owne
 python -m sharakussonne.draw --kifu examples/00000001.kifu --move 38 --view completion --language ja --out completion.svg
 ```
 
-| `--view ownership`（陣地） | `--view completion`（完成の見込み） |
-|:---:|:---:|
-| <img src="assets/analysis/ownership.ja.svg" alt="地物ごとに、点を最後に誰が取るか"> | <img src="assets/analysis/completion.ja.svg" alt="地物ごとの完成確率"> |
-| 赤が先手、青が後手、紫が両方。濃い塗りは完成済みで、棋譜から確定した事実。薄い塗り（都市・道・修道院）と点の模様（草原）は予測で、確信が高いほど濃い。 | 灰 0%、黄 50%、緑 100%。空きマスは、埋まる確率が低いほど黒い。 |
+<table>
+<tr><th width="50%"><code>--view ownership</code>（陣地）</th><th width="50%"><code>--view completion</code>（完成の見込み）</th></tr>
+<tr><td width="50%"><img src="assets/analysis/ownership.ja.svg" width="100%" alt="地物ごとに、点を最後に誰が取るか"></td><td width="50%"><img src="assets/analysis/completion.ja.svg" width="100%" alt="地物ごとの完成確率"></td></tr>
+<tr><td width="50%">赤が先手、青が後手、紫が両方。濃い塗りは完成済みで、棋譜から確定した事実。薄い塗り（都市・道・修道院）と点の模様（草原）は予測で、確信が高いほど濃い。</td><td width="50%">灰 0%、黄 50%、緑 100%。空きマスは、埋まる確率が低いほど黒い。</td></tr>
+</table>
 
 盤の上には、左に先手、右に後手を並べ、それぞれの得点、残りのミープル（グレーは盤に置いた分）、引いたタイルを
 表示します。手番の側は白い枠で囲み、手番でない側はタイルの裏面です。`--view board` は局面だけを描きます。
