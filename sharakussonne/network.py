@@ -28,8 +28,20 @@ class Network:
             if "CUDAExecutionProvider" in onnxruntime.get_available_providers():
                 # batches come in many shapes: the GPU memory grows by what a batch needs and is given back after it
                 providers.insert(0, ("CUDAExecutionProvider", {"arena_extend_strategy": "kSameAsRequested"}))
-                self.options.add_run_config_entry("memory.enable_memory_arena_shrinkage", "gpu:0")
         self.session = onnxruntime.InferenceSession(str(path), providers=list(providers))
+        if providers[0] != "CPUExecutionProvider" and isinstance(providers[0], tuple) and "CUDAExecutionProvider" in self.session.get_providers():
+            self.options.add_run_config_entry("memory.enable_memory_arena_shrinkage", "gpu:0")   # only when the GPU is really in use
+
+    def run(self, batch: Dict[str, np.ndarray], outputs: Sequence[str]) -> list:
+        """The network's raw outputs of those names on the positions of ``batch`` (cut to the tokens in use)."""
+        step = self.metadata["search"]["token_multiple"]  # positions are padded to a multiple of this many tokens
+        length = min(-(-int(batch["n_tokens"].max()) // step) * step, batch["tokens"].shape[1])
+        return self.session.run(list(outputs), {
+            "tokens": batch["tokens"][:, :length].astype(np.float32),
+            "coords": batch["coords"][:, :length].astype(np.int32),
+            "n_tokens": batch["n_tokens"].astype(np.int32),
+            "globals": batch["globals"].astype(np.float32),
+        }, self.options)
 
     def evaluate(self, batch: Dict[str, np.ndarray]) -> Tuple[np.ndarray, np.ndarray]:
         """``batch``: positions as ``ccarcassonne.encode`` and ``SearchSession.collect`` give them.
@@ -39,14 +51,7 @@ class Network:
         ids, offsets = batch["legal_ids"], batch["legal_offsets"]
         if rows == 0:
             return np.zeros(0, dtype=np.float32), np.zeros(0, dtype=np.float32)
-        step = self.metadata["search"]["token_multiple"]  # positions are padded to a multiple of this many tokens
-        length = min(-(-int(batch["n_tokens"].max()) // step) * step, batch["tokens"].shape[1])
-        policy, value = self.session.run(None, {
-            "tokens": batch["tokens"][:, :length].astype(np.float32),
-            "coords": batch["coords"][:, :length].astype(np.int32),
-            "n_tokens": batch["n_tokens"].astype(np.int32),
-            "globals": batch["globals"].astype(np.float32),
-        }, self.options)
+        policy, value = self.run(batch, ["policy", "value"])
         row = np.repeat(np.arange(rows), np.diff(offsets))
         logits = policy.reshape(rows, -1).astype(np.float64)[row, ids]
         highest = np.full(rows, -np.inf)

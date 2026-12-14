@@ -60,6 +60,13 @@ class Player:
         candidates.sort(key=lambda c: (-c.visits, -c.winrate))
         return Analysis((float(self.session.root_value(0)) + 1.0) / 2.0, candidates)
 
+    def predict(self, game: ccarcassonne.Game, facts=None):
+        """The network's predictions on the position besides the moves (``predict.Prediction``): the final scores,
+        who takes the points of each feature, which will be completed. ``facts``: of ``predict.scored``."""
+        from .predict import predict
+
+        return predict(self.network, game, facts)
+
     def select(self, game: ccarcassonne.Game, seed: int = 0) -> int:
         """The move to play, as the engine's packed move."""
         if int(np.sum(game.remaining)) <= self.solve_tiles:

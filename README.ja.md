@@ -32,8 +32,8 @@ AI にも分かりません。山札に残っているタイルの枚数から�
 
 | | |
 |---|---|
-| 🧠 **モデル** | 学習済みのネットワーク（ONNX）。シャラクソンヌ（29 MB）と、スマホ向けのシャラクソンヌLite（10 MB）。CPU で動き、GPU は任意。 |
-| 🔍 **検討** | 任意の局面について、勝つ見込みと良い手、探索が各手をどれだけ読んだか。 |
+| 🧠 **モデル** | 学習済みのネットワーク（ONNX）。シャラクソンヌ（30 MB）と、スマホ向けのシャラクソンヌLite（10 MB）。CPU で動き、GPU は任意。 |
+| 🔍 **検討** | 任意の局面について、勝つ見込みと良い手、探索が各手をどれだけ読んだか。最終得点・陣地・完成の見込みの予測と、その盤面への描画。 |
 | 📜 **棋譜** | 自己対局の生成。再生・研究できるテキスト形式で保存。[KIFU v1.0](https://github.com/kuboyoo/ccarcassonne/blob/main/docs/PROTOCOL.md#5-棋譜carcassonne-kifu-v10拡張子-kifu) を参照。 |
 | 🐍 **Python API** | 数行で自分の道具に組み込む、自作 AI と対戦させる。 |
 
@@ -119,6 +119,56 @@ print(f"{analysis.winrate:.1%}", analysis.best.text)  # 51.6% 1,0@1+RN
 
 game.apply(ai.select(game))                       # その手を打つ
 ```
+
+## 解析: ネットワークが見ている結末
+
+ネットワークは、手と勝率のほかに、対局がどう終わるかも予測しています。シャラクソンヌはその予測も取り出して、
+盤面に描けます。
+
+| 予測 | |
+|---|---|
+| 最終得点 | 終局時の得点の見込みと、点差の分布 |
+| 陣地（帰属） | 都市・道・草原・修道院ごとに、その点を最後に誰が取るか（誰も取らない・先手・後手・両方） |
+| 完成の見込み | 未完成の都市・道・修道院ごとに、終局までに完成する確率（誰が完成させるかは問わない） |
+| 空きマス | タイルに隣り合う空きマスごとに、終局までにタイルが置かれる確率 |
+
+```python
+from pathlib import Path
+import ccarcassonne
+from sharakussonne import Player, predict
+
+kifu = ccarcassonne.parse_kifu_text(Path("examples/00000001.kifu").read_text())
+game = predict.position(kifu, 38)                 # 38 手目が打たれた局面
+prediction = Player().predict(game, predict.scored(kifu, 38))
+
+print(f"{prediction.winrate:.1%}", [round(s) for s in prediction.scores])   # 35.3% [98, 94]
+city = max((f for f in prediction.features if f.kind == "city" and not f.completed), key=lambda f: len(f.pieces))
+print(city.owner, city.complete)                  # (誰も・先手・後手・両方) = (0.00, 0.05, 0.09, 0.86)、0.06
+print(min(prediction.cells.items(), key=lambda c: c[1]))   # いちばん埋まりそうにない空きマス: ((1, -2), 0.06)
+```
+
+`predict.scored` は、完成済みの地物の点を誰が取ったかを棋譜から読み取ります（ミープルが戻っているので、局面だけでは
+分かりません）。図は 1 枚につき 1 つの予測を描きます。
+
+```bash
+python -m sharakussonne.draw --kifu examples/00000001.kifu --move 38 --view ownership  --language ja --out ownership.svg
+python -m sharakussonne.draw --kifu examples/00000001.kifu --move 38 --view completion --language ja --out completion.svg
+```
+
+| `--view ownership`（陣地） | `--view completion`（完成の見込み） |
+|:---:|:---:|
+| <img src="assets/analysis/ownership.ja.svg" alt="地物ごとに、点を最後に誰が取るか"> | <img src="assets/analysis/completion.ja.svg" alt="地物ごとの完成確率"> |
+| 赤が先手、青が後手、紫が両方。濃い塗りは完成済みで、棋譜から確定した事実。薄い塗り（都市・道・修道院）と点の模様（草原）は予測で、確信が高いほど濃い。 | 灰 0%、黄 50%、緑 100%。空きマスは、埋まる確率が低いほど黒い。 |
+
+盤の上には、左に先手、右に後手を並べ、それぞれの得点、残りのミープル（グレーは盤に置いた分）、引いたタイルを
+表示します。手番の側は白い枠で囲み、手番でない側はタイルの裏面です。`--view board` は局面だけを描きます。
+Python からは `draw.figure_svg(game, prediction, view)` で同じ図が作れます。
+
+- タイルはエンジンの定義（辺の種類）から描いた図で、市販のタイルの絵ではありません。
+- これらは探索の前の、ネットワーク自身の予測です。`analyze` の勝率は探索後の値です。
+- 予測がどのくらい当たるかは、まだ系統立てて測っていません。確率そのものではなく、ネットワークの見方として
+  扱ってください。
+- シャラクソンヌLite が出すのは手と勝率だけです。
 
 ## どのくらい強いか
 

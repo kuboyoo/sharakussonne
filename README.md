@@ -33,8 +33,8 @@ This repository is the inference engine you need to run the AI on a PC and in a 
 
 | | |
 |---|---|
-| 🧠 **Models** | The trained networks as ONNX files: sharakussonne (29 MB) and sharakussonne Lite (10 MB, for phones). Run on a CPU; a GPU is optional. |
-| 🔍 **Analysis** | For any position: the winning chance and the best moves, with how much the search looked at each. |
+| 🧠 **Models** | The trained networks as ONNX files: sharakussonne (30 MB) and sharakussonne Lite (10 MB, for phones). Run on a CPU; a GPU is optional. |
+| 🔍 **Analysis** | For any position: the winning chance and the best moves, with how much the search looked at each; and the network's predictions of the final scores, of who takes each feature and of what gets completed, drawn on the board. |
 | 📜 **Game records** | A generator of self-play games, saved in a plain-text format you can replay and study. See [KIFU v1.0](https://github.com/kuboyoo/ccarcassonne/blob/main/docs/PROTOCOL.md#5-棋譜carcassonne-kifu-v10拡張子-kifu). |
 | 🐍 **Python API** | A few lines to put the AI into your own tools or to test your own AI against it. |
 
@@ -120,6 +120,56 @@ print(f"{analysis.winrate:.1%}", analysis.best.text)  # 51.6% 1,0@1+RN
 
 game.apply(ai.select(game))                       # play the move
 ```
+
+## Analysis: what the network expects
+
+Besides the moves and the winning chance, the network predicts how the game will end. sharakussonne gives
+these predictions too, and draws them on the board.
+
+| Prediction | |
+|---|---|
+| Final scores | the scores expected at the end, and the distribution of the margin |
+| Ownership | for every city, road, field and monastery: who will take its points (nobody, the first player, the second, both) |
+| Completion | for every unfinished city, road and monastery: the chance that it is completed by the end, whoever completes it |
+| Empty cells | for every empty cell next to a tile: the chance that a tile is ever placed there |
+
+```python
+from pathlib import Path
+import ccarcassonne
+from sharakussonne import Player, predict
+
+kifu = ccarcassonne.parse_kifu_text(Path("examples/00000001.kifu").read_text())
+game = predict.position(kifu, 38)                 # the position in which move 38 was played
+prediction = Player().predict(game, predict.scored(kifu, 38))
+
+print(f"{prediction.winrate:.1%}", [round(s) for s in prediction.scores])   # 35.3% [98, 94]
+city = max((f for f in prediction.features if f.kind == "city" and not f.completed), key=lambda f: len(f.pieces))
+print(city.owner, city.complete)                  # (nobody, first, second, both) = (0.00, 0.05, 0.09, 0.86), 0.06
+print(min(prediction.cells.items(), key=lambda c: c[1]))   # the cell least likely to be filled: ((1, -2), 0.06)
+```
+
+`predict.scored` reads off the record who took the points of the features already completed; the position
+alone does not tell (the meeples have gone back). Each picture shows one prediction:
+
+```bash
+python -m sharakussonne.draw --kifu examples/00000001.kifu --move 38 --view ownership  --out ownership.svg
+python -m sharakussonne.draw --kifu examples/00000001.kifu --move 38 --view completion --out completion.svg
+```
+
+| `--view ownership` | `--view completion` |
+|:---:|:---:|
+| <img src="assets/analysis/ownership.svg" alt="who will take the points of each feature"> | <img src="assets/analysis/completion.svg" alt="the chance that each feature is completed"> |
+| Red is the first player, blue the second, purple both. Solid: completed, a fact of the record. Pale (cities, roads, monasteries) or dotted (fields): predicted, stronger when surer. | Grey 0%, yellow 50%, green 100%. An empty cell is the darker the less likely it is to be filled. |
+
+Above the board: the first player on the left and the second on the right, each with the score, the meeples
+left (grey ones are on the board) and the tile drawn; the player to move is in the white frame, the other
+shows a tile's back. `--view board` draws the position alone, and `draw.figure_svg(game, prediction, view)`
+does the same from Python.
+
+- The tiles are drawn from the engine's definitions of their edges; they are not pictures of the published tiles.
+- These are the network's own predictions, before any search; the winning chance of `analyze` is the searched one.
+- How often they come true has not been measured systematically yet. Take them as the network's view, not as odds.
+- sharakussonne Lite gives the moves and the winning chance only.
 
 ## How strong is it?
 
