@@ -35,7 +35,7 @@ This repository is the inference engine you need to run the AI on a PC and in a 
 |---|---|
 | 🧠 **Models** | The trained networks as ONNX files: sharakussonne (29 MB) and sharakussonne Lite (10 MB, for phones). Run on a CPU; a GPU is optional. |
 | 🔍 **Analysis** | For any position: the winning chance and the best moves, with how much the search looked at each. |
-| 📜 **Game records** | A generator of self-play games, saved in a plain-text format you can replay and study. |
+| 📜 **Game records** | A generator of self-play games, saved in a plain-text format you can replay and study. See [KIFU v1.0](https://github.com/kuboyoo/ccarcassonne/blob/main/docs/PROTOCOL.md#5-棋譜carcassonne-kifu-v10拡張子-kifu). |
 | 🐍 **Python API** | A few lines to put the AI into your own tools or to test your own AI against it. |
 
 How the network was trained is not part of this repository; it will be described in a paper.
