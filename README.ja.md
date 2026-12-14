@@ -42,9 +42,9 @@
 
 インストール不要です。次のサイトで、シャラクソンヌと対局したり、自分の手を検討させたりできます。
 
-- **[top-carcassonner.com/play](https://top-carcassonner.com/play)**
 - サイト「カルカソンヌ入門」の **[AIと対戦](https://satou-aaaaa.github.io/carcassonne-research/play.html)**。
   WebGPU のある PC ではシャラクソンヌ、スマホではシャラクソンヌLite が動きます。
+- **[top-carcassonner.com/play](https://top-carcassonner.com/play)**
 
 このリポジトリ自体には GUI はありません。手・局面・棋譜は UCP（[注意点](#注意点)を参照）に従っているので、
 UCP に従えば誰でも GUI を作れます。
