@@ -35,8 +35,8 @@ jobs:
       - name: Test
         run: python -m pytest -v
 
-  phones:
-    name: iPhone and Android browsers
+  browsers:
+    name: Browsers (iPhone, Android, Chrome, Edge, Firefox, Safari)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -45,7 +45,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Install the browsers (WebKit as on an iPhone, Chromium as on Android)
-        run: npx playwright install --with-deps webkit chromium
-      - name: sharakussonne Lite in the browsers of phones
+      - name: Install the browsers (WebKit for Safari, Chromium for Android, Chrome, Edge, Firefox)
+        run: npx playwright install --with-deps webkit chromium chrome msedge firefox
+      - name: sharakussonne Lite in the browsers of phones and desktops
         run: npx playwright test

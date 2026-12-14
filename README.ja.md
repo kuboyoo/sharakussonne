@@ -174,8 +174,9 @@ npm run serve      # その後 http://localhost:8791/web/index.html を開く
 | [`web/index.html`](web/index.html) | サンプルのページ。初手を探索し、数手指す |
 | [`web/ccarcassonne/`](web/ccarcassonne) | WebAssembly にビルドしたエンジン（155 KB）。Python 版と同じ版（[WASM.md](https://github.com/kuboyoo/ccarcassonne/blob/main/docs/WASM.md)） |
 
-`npm test` は、このページをスマホのブラウザ（iPhone の Safari ＝ WebKit、Android の Chrome）を模した環境で動かします。
-CI も変更のたびに同じテストを実行します。ネットワークの入力はエンジンの観測（`tokens`・`coords`・`n_tokens`・`globals`。
+`npm test` は、このページをスマホのブラウザ（iPhone の Safari、Android の Chrome を模した環境）と PC のブラウザ
+（Chrome・Edge・Firefox・Safari）で動かします。CI も変更のたびに同じテストを実行します。Safari はエンジンの WebKit で
+確かめています。Brave と Opera は Chrome と同じエンジンです。ネットワークの入力はエンジンの観測（`tokens`・`coords`・`n_tokens`・`globals`。
 [OBSERVATION.md](https://github.com/kuboyoo/ccarcassonne/blob/main/docs/OBSERVATION.md)）、出力は `policy` と `value` です。
 モデルごとの探索の設定は、同じ場所の `.json` ファイルにあります。
 

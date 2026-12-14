@@ -177,8 +177,9 @@ npm run serve      # then open http://localhost:8791/web/index.html
 | [`web/index.html`](web/index.html) | the example page: searches the first move of a game and plays a few moves |
 | [`web/ccarcassonne/`](web/ccarcassonne) | the engine built to WebAssembly (155 KB), from the same version as the Python package uses ([WASM.md](https://github.com/kuboyoo/ccarcassonne/blob/main/docs/WASM.md)) |
 
-`npm test` runs the page in the browsers of phones, an iPhone's Safari (WebKit) and an Android phone's
-Chrome, as device emulations; the CI does the same on every change. The network takes the engine's observation
+`npm test` runs the page in the browsers of phones (an iPhone's Safari and an Android phone's Chrome, as
+device emulations) and of desktops (Chrome, Edge, Firefox and Safari); the CI does the same on every change.
+Safari is tested as its engine, WebKit. Brave and Opera have the same engine as Chrome. The network takes the engine's observation
 (`tokens`, `coords`, `n_tokens`, `globals`;
 [OBSERVATION.md](https://github.com/kuboyoo/ccarcassonne/blob/main/docs/OBSERVATION.md)) and gives `policy` and
 `value`; the search settings that go with each model are in the `.json` file next to it.

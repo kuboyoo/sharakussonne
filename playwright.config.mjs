@@ -1,4 +1,5 @@
-// sharakussonne Lite in the browsers of phones: an iPhone's Safari (WebKit) and an Android phone's Chrome.
+// sharakussonne Lite in the browsers of phones (an iPhone's Safari, an Android phone's Chrome) and of desktops
+// (Chrome, Edge, Firefox, Safari). Safari is its engine WebKit; Brave and Opera have the engine of Chrome.
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
@@ -9,5 +10,9 @@ export default defineConfig({
   projects: [
     { name: "iPhone (Safari)", use: { ...devices["iPhone 13"] } },
     { name: "Android (Chrome)", use: { ...devices["Pixel 7"] } },
+    { name: "Chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
+    { name: "Edge", use: { ...devices["Desktop Edge"], channel: "msedge" } },
+    { name: "Firefox", use: { ...devices["Desktop Firefox"] } },
+    { name: "Safari", use: { ...devices["Desktop Safari"] } },
   ],
 });
