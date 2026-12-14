@@ -121,6 +121,22 @@ print(f"{analysis.winrate:.1%}", analysis.best.text)  # 51.6% 1,0@1+RN
 game.apply(ai.select(game))                       # play the move
 ```
 
+## Game records
+
+**[games-800.zip](https://github.com/kuboyoo/sharakussonne/releases/download/v1.0.0/games-800.zip)** (9 MB):
+10,066 games of sharakussonne 1.0 against itself, every move a search of 800 simulations, with no noise and
+no sampled opening, so the games differ only by the tiles drawn. For studying openings and the shapes the AI
+prefers, and for comparing your own AI's moves.
+
+| Part | Games | |
+|---|---:|---|
+| `cli/` | 7,053 | played by the command above (`--simulations 800 --seed N`): the header `Seed` gives the game back. With 4 or fewer tiles left the exact solver chose the move. |
+| `batched/` | 3,013 | the same network and search settings on a batched runner (TensorRT, half precision). No exact solver, and no seed to replay from. |
+
+The first player won 56.6% of the games (5,693); the mean final scores are 93.4 – 91.0. One file a game, in
+KIFU v1.0; [`examples/00000001.kifu`](examples/00000001.kifu) is the first of them. The records hold the tiles
+and the moves only.
+
 ## Analysis: what the network expects
 
 Besides the moves and the winning chance, the network predicts how the game will end. sharakussonne gives
