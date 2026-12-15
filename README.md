@@ -47,6 +47,7 @@ No install: play against sharakussonne, or let it comment on your moves, on thes
 - **[AIと対戦 (Play the AI)](https://satou-aaaaa.github.io/carcassonne-research/play.html)** of the site
   "カルカソンヌ入門". sharakussonne runs there on PCs with WebGPU, sharakussonne Lite on phones.
 - **[AI と対戦 (Play the AI)](https://top-carcassonner.com/play)** of the site "Top Carcassonner".
+- **[Carcassonne AI](https://lzcarcassonne-demo.pages.dev)**
 
 This repository itself has no graphical interface. Moves, positions and game records follow UCP (see
 [Things to know](#things-to-know)), so anyone can build a GUI on top of it.

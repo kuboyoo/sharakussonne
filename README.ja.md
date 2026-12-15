@@ -46,6 +46,7 @@ AI にも分かりません。山札に残っているタイルの枚数から�
 - サイト「カルカソンヌ入門」の **[AIと対戦](https://satou-aaaaa.github.io/carcassonne-research/play.html)**。
   WebGPU のある PC ではシャラクソンヌ、スマホではシャラクソンヌLite が動きます。
 - サイト「Top Carcassonner」の **[AI と対戦](https://top-carcassonner.com/play)**。
+- **[Carcassonne AI](https://lzcarcassonne-demo.pages.dev)**
 
 このリポジトリ自体には GUI はありません。手・局面・棋譜は UCP（[注意点](#注意点)を参照）に従っているので、
 UCP に従えば誰でも GUI を作れます。
